@@ -6,26 +6,16 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main', url: 'https://github.com/<username>/myweb-k8s.git'
-            }
-        }
 
         stage('Build Docker Image') {
             steps {
-                script {
-                    sh "eval \$(minikube docker-env)"
-                    sh "docker build -t \$IMAGE_NAME ."
-                }
+                sh "eval \$(minikube docker-env) && docker build -t \$IMAGE_NAME ."
             }
         }
 
         stage('Deploy to Minikube') {
             steps {
-                script {
-                    sh "kubectl apply -f myweb-deployment.yaml"
-                }
+                sh "kubectl apply -f myweb-deployment.yaml"
             }
         }
 
