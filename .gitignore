@@ -4,3 +4,5 @@ minikube-linux-amd64
 *.exe
 *.zip
 *.tar.gz
+kubectl
+minikube-linux-amd64
