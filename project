@@ -1,0 +1,6 @@
+1. Create a Dockerfile 
+2. Connect minikube to Docker (eval $(minikube docker-env))
+3. Create Docker image with Dockerfile
+4. Create kubernetes Deployment file and mention "imagePullPolicy: Never" to get image locally
+5. Expose service for nodeport (kubectl expose deployment myweb-deployment --type=NodePort --port=80, kubectl get svc # check service and NodePort)
+6. minikube service myweb-deployment --url
