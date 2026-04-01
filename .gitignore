@@ -1,0 +1,6 @@
+# Ignore binaries
+kubectl
+minikube-linux-amd64
+*.exe
+*.zip
+*.tar.gz
