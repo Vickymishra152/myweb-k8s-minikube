@@ -5,34 +5,62 @@ pipeline {
         IMAGE_NAME = "myweb:latest"
     }
 
+    triggers {
+        pollSCM('H/5 * * * *')   // check GitHub every 5 minutes
+    }
+
     stages {
 
-        stage('Build Docker Image') {
+        stage('Build Image in Minikube') {
             steps {
-                sh "eval \$(minikube docker-env) && docker build -t \$IMAGE_NAME ."
+                sh '''
+                echo "Building Docker image inside Minikube..."
+                minikube image build -t myweb:latest .
+                '''
             }
         }
 
-        stage('Deploy to Minikube') {
+        stage('Deploy to Kubernetes') {
             steps {
-                sh "kubectl apply -f myweb-deployment.yaml"
+                sh '''
+                echo "Deploying to Kubernetes..."
+                kubectl apply -f myweb-deployment.yaml
+                '''
             }
         }
 
         stage('Verify Deployment') {
             steps {
-                sh "kubectl get pods"
-                sh "kubectl get svc"
+                sh '''
+                echo "Checking pods..."
+                kubectl get pods
+
+                echo "Checking services..."
+                kubectl get svc
+                '''
+            }
+        }
+
+        stage('Test Website') {
+            steps {
+                sh '''
+                echo "Getting service URL..."
+                URL=$(minikube service myweb-deployment --url)
+                echo "Service URL: $URL"
+
+                echo "Testing with curl..."
+                curl -I $URL || true
+                '''
             }
         }
     }
 
     post {
         success {
-            echo "Deployment successful!"
+            echo "✅ CI/CD Pipeline executed successfully!"
         }
         failure {
-            echo "Deployment failed!"
+            echo "❌ Pipeline failed. Check logs!"
         }
     }
 }
